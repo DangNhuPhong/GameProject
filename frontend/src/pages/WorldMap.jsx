@@ -4,7 +4,7 @@ import { STORY_MAPS, canPlayStoryMap, summarizeCredits, CREDIT_TARGET } from "..
 import { readStoryProgress } from "../game/storyProgress";
 import { getMatch } from "../services/api";
 import { startStoryRound, returnRoomToLobby } from "../services/storyApi";
-import worldMapImage from "../assets/world-map-clean.png";
+import worldMapImage from "../assets/world-map-clean.webp";
 import worldMapCloudVideo from "../assets/world-map-cloud-reveal.mp4";
 import worldMapMusic from "../assets/audio/3-the-throne-room.mp3";
 import { markWorldMapIntroSeen, hasSeenWorldMapIntro } from "../game/worldMapIntro";

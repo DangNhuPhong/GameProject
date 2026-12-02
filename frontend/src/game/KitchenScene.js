@@ -443,6 +443,7 @@ export function createKitchenScene({
       this.layout = readLayout(map);
       if (cfg.id === "kitchen") this.createKitchenShelfIcons();
       this.audioEffects = new GameAudio(this);
+      this.audioEffects.loadMusic();
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.audioEffects.destroy());
       if (mode !== "tutorial") {
         const warning = document.createElement("div");

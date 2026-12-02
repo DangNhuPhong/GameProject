@@ -1,18 +1,10 @@
-import { DEFAULT_STORY_CREDITS, summarizeCredits } from "./storyConfig";
+import { summarizeCredits } from "./storyConfig.js";
 
 export function readStoryProgress(mode) {
-  const key = `kitchen-story:${mode}`;
   let progress = {};
   try {
-    progress = JSON.parse(sessionStorage.getItem(key) || "{}") || {};
+    progress = JSON.parse(sessionStorage.getItem(`kitchen-story:${mode}`) || "{}") || {};
   } catch { /* Start with the default progress if saved JSON is invalid. */ }
-  if (summarizeCredits(progress.creditBests).total === 0) {
-    progress = {
-      ...progress,
-      creditBests: { ...DEFAULT_STORY_CREDITS },
-      ...summarizeCredits(DEFAULT_STORY_CREDITS),
-    };
-    try { sessionStorage.setItem(key, JSON.stringify(progress)); } catch { /* Storage is optional. */ }
-  }
-  return progress;
+  const summary = summarizeCredits(progress.creditBests);
+  return { ...progress, ...summary, creditBests: summary.mapBests };
 }

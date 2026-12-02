@@ -597,7 +597,7 @@ export default class GameController {
       return fail("This plate has already been baked");
     }
 
-    let item = null;
+    let item;
     let changedStation = null;
 
     if (sourceType === "floor") {

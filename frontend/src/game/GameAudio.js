@@ -13,6 +13,7 @@ import step2 from "../assets/audio/step-2.wav";
 import backgroundMusic from "../assets/audio/bg.mp3";
 
 const CLIPS = { chop, frying, ovenReady, success, error, warning, orderWarning, tick, timeUp, place, step1, step2 };
+const MUSIC_KEY = "background-music";
 const VOLUME_KEY = "kitchen-effects-volume";
 const MUSIC_VOLUME_KEY = "kitchen-music-volume";
 export function readMusicVolume() {
@@ -39,7 +40,6 @@ export function saveEffectsVolume(value) {
 }
 
 export function preloadGameAudio(scene) {
-  scene.load.audio("background-music", backgroundMusic);
   Object.entries(CLIPS).forEach(([key, url]) => scene.load.audio(`sfx-${key}`, url));
 }
 
@@ -121,9 +121,9 @@ export default class GameAudio {
       }
       return;
     }
-    if (this.scene.sound.locked) return;
+    if (!this.scene.cache.audio.exists(MUSIC_KEY) || this.scene.sound.locked) return;
     if (!this.music) {
-      this.music = this.scene.sound.add("background-music", { loop: true, volume: this.musicVolume });
+      this.music = this.scene.sound.add(MUSIC_KEY, { loop: true, volume: this.musicVolume });
       this.music.play();
       this.musicPaused = false;
     } else if (this.musicPaused) {
@@ -131,6 +131,12 @@ export default class GameAudio {
       this.musicPaused = false;
     }
     this.music.setVolume(this.musicVolume * (this.scene.controls?.menuOpen ? 0.45 : 1));
+  }
+
+  loadMusic() {
+    if (this.scene.cache.audio.exists(MUSIC_KEY)) return;
+    this.scene.load.audio(MUSIC_KEY, backgroundMusic);
+    this.scene.load.start();
   }
 
   distanceVolume(x, y) {

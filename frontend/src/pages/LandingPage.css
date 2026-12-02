@@ -8,7 +8,7 @@
   align-items: flex-end; /* nút Play nằm sát đáy màn hình */
   padding: 24px 16px clamp(32px, 9vh, 96px);
   box-sizing: border-box;
-  background: #2a1a10 url("../assets/landing-bg.png") center / cover no-repeat;
+  background: #2a1a10 url("../assets/landing-bg.webp") center / cover no-repeat;
   overflow: hidden;
 }
 

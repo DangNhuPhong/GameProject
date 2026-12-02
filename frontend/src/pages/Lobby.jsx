@@ -71,41 +71,6 @@ function Lobby() {
   };
 
   // =====================================
-  // GO TO GAME
-  // =====================================
-
-  const goToGame = () => {
-    navigate(
-      match?.game_mode === "FREE"
-        ? `/game/${roomCode}`
-        : `/world-online/${roomCode}`,
-      {
-        replace: true,
-      },
-    );
-  };
-
-  // =====================================
-  // LOAD MATCH
-  // =====================================
-
-  const loadMatch = async () => {
-    try {
-      const result = await getMatch(roomCode);
-
-      const matchData = result.data;
-
-      setMatch(matchData);
-
-      return matchData;
-    } catch (err) {
-      console.error("Load match error:", err);
-      setError(err.message);
-      return null;
-    }
-  };
-
-  // =====================================
   // INITIALIZE
   // =====================================
 
@@ -113,6 +78,13 @@ function Lobby() {
     let mounted = true;
     let pollTimer = null;
     let cleanupListeners = () => {};
+
+    const goToGame = (gameMode) => {
+      navigate(
+        gameMode === "FREE" ? `/game/${roomCode}` : `/world-online/${roomCode}`,
+        { replace: true },
+      );
+    };
 
     const init = async () => {
       try {
@@ -150,15 +122,7 @@ function Lobby() {
         // ================================
 
         if (matchData.status === "PLAYING") {
-          navigate(
-            matchData.game_mode === "FREE"
-              ? `/game/${roomCode}`
-              : `/world-online/${roomCode}`,
-            {
-              replace: true,
-            },
-          );
-
+          goToGame(matchData.game_mode);
           return;
         }
 
@@ -186,27 +150,19 @@ function Lobby() {
         // PLAYER JOINED
         // ================================
 
-        const handlePlayerJoined = async ({ userId }) => {
-          console.log("Player joined:", userId);
+        const refreshMatch = async () => {
+          try {
+            const { data: latestMatch } = await getMatch(roomCode);
+            if (!mounted) return;
 
-          const updatedMatch = await getMatch(roomCode);
-
-          if (!mounted) return;
-
-          const updatedData = updatedMatch.data;
-
-          setMatch(updatedData);
-
-          // Safety check
-          if (updatedData.status === "PLAYING") {
-            navigate(
-              match?.game_mode === "FREE"
-                ? `/game/${roomCode}`
-                : `/world-online/${roomCode}`,
-              {
-                replace: true,
-              },
-            );
+            setMatch(latestMatch);
+            if (latestMatch.status === "PLAYING") {
+              clearInterval(pollTimer);
+              pollTimer = null;
+              goToGame(latestMatch.game_mode);
+            }
+          } catch (err) {
+            console.error("Lobby refresh error:", err);
           }
         };
 
@@ -255,7 +211,7 @@ function Lobby() {
           if (
             String(startedRoom).toUpperCase() === String(roomCode).toUpperCase()
           ) {
-            goToGame();
+            refreshMatch();
           }
         };
 
@@ -264,7 +220,7 @@ function Lobby() {
         // BEFORE JOINING ROOM
         // ================================
 
-        socket.on("player-joined", handlePlayerJoined);
+        socket.on("player-joined", refreshMatch);
 
         socket.on("player-ready", handlePlayerReady);
 
@@ -294,37 +250,7 @@ function Lobby() {
         // and automatically enter the game.
         // ================================
 
-        pollTimer = setInterval(async () => {
-          try {
-            const latestResult = await getMatch(roomCode);
-
-            if (!mounted) return;
-
-            const latestMatch = latestResult.data;
-
-            setMatch(latestMatch);
-
-            // ============================
-            // GAME STARTED
-            // ============================
-
-            if (latestMatch.status === "PLAYING") {
-              clearInterval(pollTimer);
-              pollTimer = null;
-
-              navigate(
-                latestMatch.game_mode === "FREE"
-                  ? `/game/${roomCode}`
-                  : `/world-online/${roomCode}`,
-                {
-                  replace: true,
-                },
-              );
-            }
-          } catch (err) {
-            console.error("Lobby polling error:", err);
-          }
-        }, 1000);
+        pollTimer = setInterval(refreshMatch, 1000);
 
         // ================================
         // CLEANUP
@@ -332,7 +258,7 @@ function Lobby() {
 
         cleanupListeners = () => {
           socket.off("connect", joinRoom);
-          socket.off("player-joined", handlePlayerJoined);
+          socket.off("player-joined", refreshMatch);
 
           socket.off("player-ready", handlePlayerReady);
 

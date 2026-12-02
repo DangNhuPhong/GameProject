@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
-import CharacterShop from "../components/CharacterShop";
-import PlayHistory from "../components/PlayHistory";
 import "../pages/LandingPage.css";
 import "./GameNavigation.css";
+
+const CharacterShop = lazy(() => import("./CharacterShop"));
+const PlayHistory = lazy(() => import("./PlayHistory"));
 
 function GameNavigation({ expanded = false }) {
   const navigate = useNavigate();
@@ -101,7 +102,10 @@ function GameNavigation({ expanded = false }) {
 
 
   const displayName =
-    (profile?.id === userId ? profile?.username : null) || user?.email?.split("@")[0] || "Player";
+    (profile?.id === userId ? profile?.username : null) ||
+    (user?.app_metadata?.ingame_name_set ? user.user_metadata?.username : null) ||
+    user?.email?.split("@")[0] ||
+    "Player";
 
 
   const openSection = (section) => {
@@ -142,8 +146,10 @@ function GameNavigation({ expanded = false }) {
           </div>}
         </div>
       )}
-      {shopOpen && user && <CharacterShop key={user.id} user={user} onClose={() => setShopOpen(false)} onBalanceChange={(coins) => setProfile(current => ({ ...current, coins }))} />}
-      {historyOpen && user && <PlayHistory key={user.id} onClose={() => setHistoryOpen(false)} />}
+      <Suspense fallback={<p role="status">Loading...</p>}>
+        {shopOpen && user && <CharacterShop key={user.id} user={user} onClose={() => setShopOpen(false)} onBalanceChange={(coins) => setProfile(current => ({ ...current, coins }))} />}
+        {historyOpen && user && <PlayHistory key={user.id} onClose={() => setHistoryOpen(false)} />}
+      </Suspense>
       {aboutOpen && (
         <div
           className="lp-about-overlay"
