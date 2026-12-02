@@ -1,5 +1,5 @@
 import collisionUrl from "./collision-tiles.png";
-import bgUrl from "./sports-bg.png";
+import bgUrl from "./sports-bg.webp";
 import localMapUrl from "./sports.json?url";
 
 export default {

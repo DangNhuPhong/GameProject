@@ -1,6 +1,6 @@
 import { controller } from "../classes/gameRuntime.js";
 import { characterStore, CHARACTER_IDS } from "../classes/characterStore.js";
-import { canPlayStoryMap, getStoryMap, summarizeCredits, DEFAULT_STORY_CREDITS } from "../classes/storyConfig.js";
+import { canPlayStoryMap, getStoryMap, summarizeCredits } from "../classes/storyConfig.js";
 import { supabase } from "../config/supabase.js";
 import { ownsCharacter, permittedCharacter } from "../services/characterAccess.js";
 import { isCustomCharacter, customCharacter } from '../services/customCharacters.js';
@@ -115,8 +115,8 @@ export const createMatch = async (req, res) => {
         max_players,
         game_mode: "STORY",
         current_map: "classroom",
-        story_total: summarizeCredits(DEFAULT_STORY_CREDITS).total,
-        story_credits: { ...DEFAULT_STORY_CREDITS },
+        story_total: 0,
+        story_credits: {},
         round_status: "IDLE",
       })
       .select()

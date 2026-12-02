@@ -1,5 +1,5 @@
 import collisionUrl from "./collision-tiles.png";
-import bgUrl from "./computer-room-bg.png";
+import bgUrl from "./computer-room-bg.webp";
 import localMapUrl from "./computer-room.json?url";
 
 export default {
