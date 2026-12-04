@@ -24,6 +24,7 @@ import { allowedCharacter, isLineupOwned } from "../game/characterAccess";
 import { TUTORIAL_STEPS } from "../game/TutorialGuide";
 import TutorialCard, { Keycap, MovementKeys } from "../components/TutorialCard";
 import GraduationScreen from "../components/GraduationScreen";
+import { VoiceChatSettings } from "../components/VoiceChatPanel";
 import { readStoryProgress } from "../game/storyProgress";
 import { applyCreditResult, getStoryMap, MAP_PASS_CREDITS, scoreContribution } from "../game/storyConfig";
 
@@ -303,7 +304,7 @@ function Game({ mode = "coop-online" }) {
     window.__game = game;
 
     const resizeGame = () => {
-      if (!game) return;
+      if (!game || !gameRef.current) return;
 
       const size = getSize();
 
@@ -589,6 +590,7 @@ function Game({ mode = "coop-online" }) {
                   </div>
                 )}
 
+                {!offline && <VoiceChatSettings />}
                 <button className="gm-btn" onClick={() => setMenuView("main")}>
                   Back
                 </button>

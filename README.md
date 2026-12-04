@@ -64,6 +64,19 @@ A hint above your character always shows what `E` will do right now.
 
 ---
 
+### Online voice chat
+
+Online rooms connect to voice automatically with the microphone off. Up to four room members can hear each other. Open **Settings** in the lobby or online world map, or **Menu → Settings** in a match, to choose **Push to talk** (hold **V** or the on-screen button) or **Toggle mic**, and to adjust or mute each teammate locally. If the browser blocks playback, click **Enable voice audio**. Voice remains connected across the room's screens and disconnects when you leave the room.
+
+Use HTTPS in production and localhost for development. The backend includes STUN for direct WebRTC connections. To support networks that require a relay, run a reachable coturn server with `use-auth-secret` enabled and set these variables on the game backend (Render in production):
+
+| Variable | Value |
+| --- | --- |
+| `VOICE_TURN_URLS` | Comma-separated TURN endpoints, such as `turn:turn.example.com:3478?transport=udp,turns:turn.example.com:5349?transport=tcp` |
+| `VOICE_TURN_SECRET` | The value of `static-auth-secret` on the coturn server |
+
+Use a public TURN hostname and open its listening and relay ports. The game backend issues expiring credentials to signed-in room members. Without TURN configured, voice connectivity depends on whether the browsers can reach each other directly.
+
 ## Project structure
 
 ```
