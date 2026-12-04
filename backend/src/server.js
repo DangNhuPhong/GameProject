@@ -6,6 +6,7 @@ import { controller } from "./classes/gameRuntime.js";
 import { supabase } from "./config/supabase.js";
 import { characterStore } from "./classes/characterStore.js";
 import { permittedCharacter } from "./services/characterAccess.js";
+import { registerVoiceChat } from "./services/voiceChat.js";
 import { customCharacter, isCustomCharacter, recoverExpiredJobs, cleanupCharacterFiles } from './services/customCharacters.js';
 
 const PORT = process.env.PORT || 5000;
@@ -35,6 +36,7 @@ const io = new Server(server, {
   },
 });
 app.set("io", io);
+registerVoiceChat(io, supabase);
 
 // ==========================================
 // GAME CONTROLLER

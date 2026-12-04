@@ -1,0 +1,129 @@
+.voice-chat {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 87;
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  max-width: min(290px, calc(100vw - 24px));
+  color: #fff9ea;
+  font: 600 13px/1.3 "Trebuchet MS", "Segoe UI", sans-serif;
+}
+
+.voice-chat button,
+.voice-settings button,
+.voice-settings select {
+  padding: 7px 10px;
+  border: 1px solid #77978e;
+  border-radius: 8px;
+  background: #153531;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.voice-chat button:hover:not(:disabled),
+.voice-chat button[aria-pressed="true"],
+.voice-settings button:hover:not(:disabled),
+.voice-settings button[aria-pressed="true"] {
+  background: #305e50;
+}
+
+.voice-chat button:focus-visible,
+.voice-settings :is(select, input, button):focus-visible {
+  outline: 2px solid #ffd587;
+  outline-offset: 2px;
+}
+
+.voice-chat button:disabled,
+.voice-settings button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.voice-chat__panel,
+.voice-chat__indicator {
+  width: 100%;
+  padding: 10px;
+  margin: 0;
+  background: #122c29f5;
+  border: 1px solid #77978e;
+  border-radius: 10px;
+}
+
+.voice-chat__panel {
+  width: min(290px, calc(100vw - 24px));
+  max-height: 54vh;
+  overflow-y: auto;
+}
+
+.voice-chat__indicator {
+  width: auto;
+  padding: 5px 8px;
+  overflow-wrap: anywhere;
+}
+
+.voice-chat__talk {
+  touch-action: none;
+  user-select: none;
+}
+
+.voice-chat__controls,
+.voice-settings__player {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.voice-settings {
+  display: grid;
+  gap: 8px;
+  color: #fff9ea;
+  font: 600 13px/1.3 "Trebuchet MS", "Segoe UI", sans-serif;
+}
+
+.voice-settings h3,
+.voice-settings p,
+.voice-settings ul {
+  margin: 0;
+}
+
+.voice-settings__players {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.voice-settings__players li {
+  display: grid;
+  gap: 5px;
+  padding-top: 8px;
+  border-top: 1px solid #77978e80;
+  overflow-wrap: anywhere;
+}
+
+.voice-settings__player button {
+  flex-shrink: 0;
+}
+
+.voice-settings__volume {
+  display: grid;
+  gap: 3px;
+}
+
+.voice-settings__volume input {
+  width: 100%;
+  margin: 0;
+  accent-color: #ffd166;
+}
+
+.voice-settings__speaking {
+  color: #afe6bd;
+}
+
+.voice-settings__error {
+  color: #ffd587;
+}

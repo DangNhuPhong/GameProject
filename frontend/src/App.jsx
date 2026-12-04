@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useMatch } from "react-router-dom";
 
 import { supabase } from "./lib/supabase";
 
@@ -21,6 +21,23 @@ import "./App.css";
 const Game = lazy(() => import("./pages/Game"));
 const Lobby = lazy(() => import("./pages/Lobby"));
 const WorldMap = lazy(() => import("./pages/WorldMap"));
+const VoiceChatProvider = lazy(() => import("./components/VoiceChatProvider"));
+
+function OnlineVoiceChat({ userId, children }) {
+  const lobby = useMatch("/lobby/:roomCode");
+  const game = useMatch("/game/:roomCode");
+  const world = useMatch("/world-online/:roomCode");
+  const roomCode = (lobby || game || world)?.params.roomCode?.toUpperCase();
+  if (!userId || !roomCode) return children;
+
+  return (
+    <Suspense fallback={<div className="loading-screen">Loading...</div>}>
+      <VoiceChatProvider key={`${userId}:${roomCode}`} roomCode={roomCode} showSettings={!game}>
+        {children}
+      </VoiceChatProvider>
+    </Suspense>
+  );
+}
 
 function ProtectedRoute({ session, children }) {
   if (!session) {
@@ -30,7 +47,7 @@ function ProtectedRoute({ session, children }) {
   return children;
 }
 
-function App() {
+function AppContent() {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -69,7 +86,7 @@ function App() {
   }
 
   return (
-    <BrowserRouter>
+    <OnlineVoiceChat userId={user?.id}>
       <Suspense fallback={<div className="loading-screen">Loading...</div>}>
         <Routes>
           <Route
@@ -162,8 +179,10 @@ function App() {
       </Suspense>
 
       <FullscreenButton />
-    </BrowserRouter>
+    </OnlineVoiceChat>
   );
 }
 
-export default App;
+export default function App() {
+  return <BrowserRouter><AppContent /></BrowserRouter>;
+}
