@@ -6,6 +6,7 @@ import { swaggerPage } from "./config/swaggerPage.js";
 import recipeRoutes from "./routes/recipeRoutes.js";
 import matchRoutes from "./routes/matchRoutes.js";
 import customCharacterRoutes from "./routes/customCharacterRoutes.js";
+import payosRoutes from "./routes/payosRoutes.js";
 import { getMapFilePath } from "./maps/index.js";
 
 const app = express();
@@ -19,6 +20,7 @@ app.use(
 
 app.use('/api/custom-character', customCharacterRoutes);
 app.use(express.json());
+app.use("/api/payments/payos", payosRoutes);
 
 app.get("/api-docs.json", (req, res) => {
   res.set("Cache-Control", "no-store").json(openapiSpec);

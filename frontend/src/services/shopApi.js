@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabase";
+import { API_URL } from "./config";
 
 async function shopRequest(name, args) {
   const { data, error } = await supabase.rpc(name, args);
@@ -18,5 +19,23 @@ export const buyCharacter = (id) =>
   shopRequest("buy_shop_character", { p_character_id: id });
 
 export const getCoinTopups = () => shopRequest("get_coin_topup_info");
-export const topUpDemoCoins = (packageId, requestId) =>
-  shopRequest("demo_coin_topup", { p_package_id: packageId, p_request_id: requestId });
+async function payosOrder(path, options) {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) throw new Error("Please sign in.");
+  const response = await fetch(`${API_URL}/api/payments/payos/orders${path}`, {
+    ...options,
+    headers: { Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    const error = new Error(data?.message || "Could not contact the payment server.");
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+
+export const createPayosOrder = (packageId) =>
+  payosOrder("", { method: "POST", body: JSON.stringify({ packageId }) });
+export const getPayosOrder = (orderCode, check = false) =>
+  payosOrder(`/${encodeURIComponent(orderCode)}${check ? "?check=1" : ""}`);

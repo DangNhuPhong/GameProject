@@ -50,3 +50,25 @@
 @media (max-width: 600px) { .topup-packages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 740px) { .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 380px) { .shop-wallet { padding: 14px; } .shop-grid { gap: 8px; } .shop-card { padding: 10px; } }
+
+.payos-payment {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.payos-checkout {
+  min-height: 32rem;
+}
+
+.payos-checkout iframe {
+  display: block;
+  width: 100%;
+  min-height: 32rem;
+  border: 0;
+}
+
+.payos-payment a {
+  color: inherit;
+  text-decoration: underline;
+}
